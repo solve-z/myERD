@@ -1,0 +1,45 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlserver"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String    @id @default(dbgenerated("NEWID()")) @db.UniqueIdentifier
+  email     String    @unique
+  password  String
+  createdAt DateTime  @default(now()) @map("created_at")
+  projects  Project[]
+
+  @@map("users")
+}
+
+model Project {
+  id        String   @id @default(dbgenerated("NEWID()")) @db.UniqueIdentifier
+  userId    String   @db.UniqueIdentifier @map("user_id")
+  name      String
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  diagram Diagram?
+
+  @@map("projects")
+}
+
+model Diagram {
+  id        String   @id @default(dbgenerated("NEWID()")) @db.UniqueIdentifier
+  projectId String   @unique @db.UniqueIdentifier @map("project_id")
+  data      String   @db.NVarChar(Max)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@map("diagrams")
+}
